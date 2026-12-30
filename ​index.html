@@ -1,107 +1,536 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ghost Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ghost Chat — Private & Ephemeral</title>
   <style>
-    body {
+    :root {
+      --bg: #07090f;
+      --panel: rgba(17, 22, 34, 0.88);
+      --card: #182032;
+      --card-mine: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --ok: #22c55e;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    body[data-theme="aurora"] {
+      --accent: #34d399;
+      --accent-2: #ec4899;
+      --card-mine: linear-gradient(135deg, #059669 0%, #db2777 100%);
+    }
+
+    body[data-theme="crimson"] {
+      --accent: #fb7185;
+      --accent-2: #f59e0b;
+      --card-mine: linear-gradient(135deg, #e11d48 0%, #d97706 100%);
+    }
+
+    body[data-theme="emerald"] {
+      --accent: #2dd4bf;
+      --accent-2: #10b981;
+      --card-mine: linear-gradient(135deg, #0d9488 0%, #15803d 100%);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      padding: 0;
+      height: 100%;
+      background:
+        radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 40%),
+        radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--accent-2) 24%, transparent), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
       display: flex;
       justify-content: center;
-      align-items: center;
-      height: 100vh;
+      overflow: hidden;
+      transition: background 0.8s ease;
     }
-    .box {
-      width: 92%;
-      max-width: 460px;
-      background: #1e293b;
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 22px;
-    }
-    p {
-      margin: 0 0 16px;
-      color: #94a3b8;
-      font-size: 14px;
-    }
-    #messages {
-      height: 280px;
-      overflow-y: auto;
-      background: #0f172a;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
+
+    .shell {
+      width: 100%;
+      max-width: 540px;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
     }
-    .msg {
-      background: #334155;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      word-break: break-word;
-    }
-    form {
+
+    header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.72);
       display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
-    input {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: none;
-      outline: none;
-      font-size: 14px;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-    button {
-      padding: 10px 16px;
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+      transition: background 0.6s ease;
+    }
+
+    .brand-title { font-size: 16px; font-weight: 700; line-height: 1.15; }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.25s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--card-mine); border-color: transparent; }
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(7, 9, 15, 0.65);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .tab {
       border: none;
-      border-radius: 8px;
-      background: #22c55e;
-      color: #052e16;
-      font-weight: bold;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
     }
+
+    .tab.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .room-panel { display: none; gap: 8px; align-items: center; }
+    .room-panel.show { display: flex; }
+
+    .input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: rgba(7, 9, 15, 0.72);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    .pill-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty {
+      margin: auto;
+      text-align: center;
+      max-width: 310px;
+      padding: 24px 18px;
+      border-radius: 18px;
+      background: rgba(24, 32, 50, 0.55);
+      border: 1px dashed var(--border);
+    }
+    .empty h2 { margin: 0 0 6px; font-size: 15px; }
+    .empty p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+    .bubble {
+      max-width: 82%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      line-height: 1.5;
+      font-size: 14px;
+      word-break: break-word;
+      animation: pop 0.16s ease-out;
+    }
+
+    .bubble.mine {
+      align-self: flex-end;
+      background: var(--card-mine);
+      border-color: transparent;
+      border-bottom-right-radius: 5px;
+    }
+
+    .bubble:not(.mine) { border-bottom-left-radius: 5px; }
+
+    .meta {
+      font-size: 10.5px;
+      opacity: 0.78;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .composer {
+      padding: 11px 14px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.85);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
-<body>
-  <div class="box">
-    <h1>Ghost Chat</h1>
-    <p>Temporary starter UI — live backend next</p>
-    <div id="messages">
-      <div class="msg">Welcome to Ghost Chat.</div>
-    </div>
-    <form id="chatForm">
-      <input id="msgInput" type="text" placeholder="Type a message..." required />
-      <button type="submit">Send</button>
+<body data-theme="neon">
+  <div class="shell">
+    <header>
+      <div class="brand-row">
+        <div class="brand">
+          <div class="logo">👻</div>
+          <div>
+            <div class="brand-title">Ghost Chat</div>
+            <div class="status">
+              <span class="dot"></span>
+              <span id="statusText">সংযুক্ত হচ্ছে...</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn" id="themeBtn">🎨 neon</button>
+          <button class="btn" id="copyCodeBtn" style="display:none;">কোড কপি</button>
+          <button class="btn danger" id="leaveBtn" style="display:none;">ছাড়ো</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="randomTab">⚡ র‍্যান্ডম (তাৎক্ষণিক গায়েব)</button>
+        <button class="tab" id="friendTab">⏳ ফ্রেন্ড (২৪ ঘণ্টা)</button>
+      </div>
+
+      <div class="room-panel" id="friendPanel">
+        <input class="input" id="roomInput" placeholder="রুম কোড লিখো (যেমন: ghost-24)" maxlength="36" />
+        <button class="btn primary" id="joinBtn">ঢোকো</button>
+      </div>
+
+      <div class="pill-note">
+        <span id="hintText">র‍্যান্ডম মোডে বের হলে তোমার মেসেজ সাথে সাথে মুছে যাবে।</span>
+        <span id="roomBadge"></span>
+      </div>
+    </header>
+
+    <main class="feed" id="feed">
+      <div class="empty" id="emptyState">
+        <h2>শান্ত ও গোপন চ্যাট</h2>
+        <p>কোনো অ্যাকাউন্ট বা হিস্টোরির ঝামেলা নেই। র‍্যান্ডমে শুরু করো অথবা ফ্রেন্ড রুম কোড দিয়ে যুক্ত হও।</p>
+      </div>
+    </main>
+
+    <form class="composer" id="composer">
+      <input class="input" id="msgInput" placeholder="একটা মেসেজ লেখো..." autocomplete="off" required />
+      <button class="btn primary" type="submit">পাঠাও</button>
     </form>
   </div>
 
-  <script>
-    const form = document.getElementById("chatForm");
-    const input = document.getElementById("msgInput");
-    const messages = document.getElementById("messages");
+  <div class="toast" id="toast"></div>
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const text = input.value.trim();
-      if (!text) return;
-      const div = document.createElement("div");
-      div.className = "msg";
-      div.textContent = text;
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
-      input.value = "";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, query, where, orderBy,
+      onSnapshot, serverTimestamp, deleteDoc, doc, getDocs, limit
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDjfwkcGcLwRfWBF7v15VNA-kMzwuhulk",
+      authDomain: "ghost-chat-cebd6.firebaseapp.com",
+      projectId: "ghost-chat-cebd6",
+      storageBucket: "ghost-chat-cebd6.firebasestorage.app",
+      messagingSenderId: "294778714428",
+      appId: "1:294778714428:web:5d49b982fd31364d698639"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const senderId = localStorage.getItem("ghost_uid") || ("u_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("ghost_uid", senderId);
+
+    const TTL_24H = 24 * 60 * 60 * 1000;
+    let mode = "random";
+    let roomId = null;
+    let roomCode = "";
+    let unsub = null;
+    let myRandomIds = [];
+
+    const feed = document.getElementById("feed");
+    const emptyState = document.getElementById("emptyState");
+    const statusText = document.getElementById("statusText");
+    const themeBtn = document.getElementById("themeBtn");
+    const randomTab = document.getElementById("randomTab");
+    const friendTab = document.getElementById("friendTab");
+    const friendPanel = document.getElementById("friendPanel");
+    const roomInput = document.getElementById("roomInput");
+    const joinBtn = document.getElementById("joinBtn");
+    const leaveBtn = document.getElementById("leaveBtn");
+    const copyCodeBtn = document.getElementById("copyCodeBtn");
+    const hintText = document.getElementById("hintText");
+    const roomBadge = document.getElementById("roomBadge");
+    const composer = document.getElementById("composer");
+    const msgInput = document.getElementById("msgInput");
+    const toast = document.getElementById("toast");
+
+    const themes = ["neon", "aurora", "crimson", "emerald", "auto"];
+    let themeIdx = themes.indexOf(localStorage.getItem("ghost_theme") || "neon");
+    if (themeIdx < 0) themeIdx = 0;
+
+    function applyTheme() {
+      const t = themes[themeIdx];
+      localStorage.setItem("ghost_theme", t);
+      document.body.dataset.theme = t === "auto" ? themes[Math.floor(Date.now() / 15000) % 4] : t;
+      themeBtn.textContent = t === "auto" ? "✨ Auto" : `🎨 ${t}`;
+    }
+
+    themeBtn.addEventListener("click", () => {
+      themeIdx = (themeIdx + 1) % themes.length;
+      applyTheme();
+      showToast("থিম বদলেছে");
     });
-  </script>
-</body>
-</html>
+
+    applyTheme();
+    setInterval(() => {
+      if (themes[themeIdx] === "auto") applyTheme();
+    }, 15000);
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function esc(s) {
+      return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function fmtTime(ms) {
+      if (!ms) return "";
+      return new Date(ms).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function cleanupRandomMine() {
+      if (mode !== "random" || !myRandomIds.length) return;
+      const ids = [...myRandomIds];
+      myRandomIds = [];
+      for (const id of ids) {
+        try { await deleteDoc(doc(db, "messages", id)); } catch (_) {}
+      }
+    }
+
+    async function matchRandomRoom() {
+      const q = query(collection(db, "random_rooms"), where("status", "==", "waiting"), limit(1));
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        const d = snap.docs[0];
+        await deleteDoc(doc(db, "random_rooms", d.id));
+        return d.id;
+      }
+      const created = await addDoc(collection(db, "random_rooms"), {
+        status: "waiting",
+        createdAt: serverTimestamp()
+      });
+      return created.id;
+    }
+
+    function listenRoom(targetRoomId, targetMode) {
+      if (unsub) unsub();
+      feed.innerHTML = "";
+      myRandomIds = [];
+
+      const q = query(
+        collection(db, "messages"),
+        where("roomId", "==", targetRoomId),
+        orderBy("createdAtMs", "asc")
+      );
+
+      unsub = onSnapshot(q, async (snap) => {
+        const now = Date.now();
+        let count = 0;
+        feed.innerHTML = "";
+
+        for (const d of snap.docs) {
+          const data = d.data();
+          if (targetMode === "friend" && data.expiresAtMs && now >= data.expiresAtMs) {
+            try { await deleteDoc(doc(db, "messages", d.id)); } catch (_) {}
+            continue;
+          }
+          count++;
+          const mine = data.senderId === senderId;
+          const el = document.createElement("div");
+          el.className = "bubble" + (mine ? " mine" : "");
+          const tag = targetMode === "random" ? "অপরিচিত • তাৎক্ষণিক" : "ফ্রেন্ড • ২৪ঘ";
+          el.innerHTML = `
+            <div class="meta">
+              <span>${mine ? "তুমি" : tag}</span>
+              <span>${fmtTime(data.createdAtMs)}</span>
+            </div>
+            <div>${esc(data.text || "")}</div>
+          `;
+          feed.appendChild(el);
+        }
+
+        if (count === 0) {
+          feed.appendChild(emptyState);
+        }
+        feed.scrollTop = feed.scrollHeight;
+      });
+    }
+
+    async function switchToRandom() {
+      await cleanupRandomMine();
+      mode = "random";
+      roomCode = "";
+      randomTab.classList.add("active");
+      friendTab.classList.remove("active");
+      friendPanel.classList.remove("show");
+      copyCodeBtn.style.display = "none";
+      leaveBtn.style.display = "inline-flex";
+      hintText.textContent = "র‍্যান্ডম মোডে বের হলে তোমার মেসেজ সাথে সাথে মুছে যাবে।";
+      roomBadge.textContent = "MODE: RANDOM";
+      statusText.textContent = "অপরিচিত খুঁজছে...";
+      roomId = await matchRandomRoom();
+      statusText.textContent = "র‍্যান্ডম রুম সক্রিয়";
+      listenRoom(roomId, "random");
+    }
+
+    async function switchToFriend() {
+      await cleanupRandomMine();
+      if (unsub) unsub();
+      mode = "friend";
+      roomId = null;
+      roomCode = "";
+      friendTab.classList.add("active");
+      randomTab.classList.remove("active");
+      friendPanel.classList.add("show");
+      copyCodeBtn.style.display = "none";
+      leaveBtn.style.display = "none";
+      hintText.textContent = "একই কোড দিলে ২৪ ঘণ্টার প্রাইভেট রুম খুলবে।";
+      roomBadge.textContent = "MODE: 24H";
+      statusText.textContent = "রুম কোড দাও";
+      feed.innerHTML = "";
+      feed.appendChild(emptyState);
+    }
+
+    randomTab.addEventListener("click", switchToRandom);
+    friendTab.addEventListener("click", switchToFriend);
+
+    joinBtn.addEventListener("click", () => {
+      const code = roomInput.value.trim().toLowerCase().replace(/\s+/g, "-");
+      if (!code) return showToast("একটা রুম কোড লেখো");
+      roomCode = code;
+      roomId = "friend_" + code;
+      copyCodeBtn.style.display = "inline-flex";
+      leaveBtn.style.display
